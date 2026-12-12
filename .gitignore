@@ -1,0 +1,13 @@
+node_modules/
+dist/
+public/mediapipe/
+work/
+outputs/
+*.log
+.agents/
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.local

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#081512">
+    <meta name="description" content="Unfold a Christmas tree into a winter galaxy of your own photos. Turn the tree and stir the snow with your hands.">
+    <title>Magic Christmas Tree | Christmas Memory Galaxy</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e4c78d' d='M12 1 14 10 23 12 14 14 12 23 10 14 1 12 10 10Z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/src/styles/main.css">
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="i-star" viewBox="0 0 24 24">
+          <path d="M12 1.8 13.8 10.2 22.2 12 13.8 13.8 12 22.2 10.2 13.8 1.8 12 10.2 10.2Z" fill="currentColor" stroke="none"/>
+          <path d="m5.6 5.6 3.2 2.1-1.1 1.1zm12.8 0-2.1 3.2-1.1-1.1zm0 12.8-3.2-2.1 1.1-1.1zm-12.8 0 2.1-3.2 1.1 1.1z" fill="currentColor" stroke="none"/>
+        </symbol>
+        <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+        <symbol id="i-video-off" viewBox="0 0 24 24"><path d="m3 3 18 18M3.2 7.6A2 2 0 0 0 3 8.5v7.4A2.1 2.1 0 0 0 5.1 18H15m-6-12h5a2 2 0 0 1 2 2v2l5-3v10l-3-1.8"/></symbol>
+        <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="8" r="1.25"/></symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 1 1.8 4.8M4.5 12V6.5M4.5 12H10"/></symbol>
+        <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M3.5 9.5h4l4-3.5v12l-4-3.5h-4zm12 0 5 5m0-5-5 5"/></symbol>
+        <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3.5 9.5h4l4-3.5v12l-4-3.5h-4zm12-1a5 5 0 0 1 0 7m2.6-9a8 8 0 0 1 0 11"/></symbol>
+        <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4.5H4.5V9m10.5-4.5h4.5V9m0 6v4.5H15m-6 0H4.5V15"/></symbol>
+        <symbol id="i-full-exit" viewBox="0 0 24 24"><path d="M9 4.5V9H4.5m15 0H15V4.5m0 15V15h4.5m-15 0H9v4.5"/></symbol>
+        <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 4v16M9 6 3.5 17H9zm6 0 5.5 11H15z"/></symbol>
+        <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.4a2.3 2.3 0 1 1 3.25 2.95c-.73.42-1.05.78-1.05 1.4m0 2.42v.13"/></symbol>
+        <symbol id="i-open" viewBox="0 0 24 24"><path d="M8 13V6.7a1.25 1.25 0 0 1 2.5 0v3.55-5.5a1.25 1.25 0 0 1 2.5 0v5.5-5a1.25 1.25 0 0 1 2.5 0v5.5-4a1.25 1.25 0 0 1 2.5 0v6.3-2.3a1.25 1.25 0 0 1 2.5 0v3.2c0 4.05-2.4 7-6.25 7h-1.2a5.6 5.6 0 0 1-4.55-2.3l-4-5.3a1.4 1.4 0 0 1 2.2-1.7L8.8 14"/></symbol>
+        <symbol id="i-fist" viewBox="0 0 24 24"><path d="M7.2 12.1V8.4a1.65 1.65 0 0 1 3.3 0v1.2-2.8a1.6 1.6 0 0 1 3.2 0v2.8-2.2a1.6 1.6 0 0 1 3.2 0v3.2-1.8a1.6 1.6 0 1 1 3.2 0v5.4c0 3.7-2.25 6-5.15 6H13c-2 0-3.35-1.05-4.3-2.5l-3.6-5.45a1.6 1.6 0 0 1 2.35-2.05l3.1 2.55a1.8 1.8 0 0 0 2.65-.35l1.07-1.45"/></symbol>
+        <symbol id="i-peace" viewBox="0 0 24 24"><path d="M9.1 12.1 6 5.1a1.43 1.43 0 0 1 2.62-1.14l3.01 6.1 2.29-7.03a1.48 1.48 0 1 1 2.81.92l-2.28 8.5m-4.31 2.12 1.02-.96a1.45 1.45 0 0 1 1.94-.02l.5.46 2.37-1.67a1.63 1.63 0 0 1 2.51 1.31v2.89c0 2.66-2.36 4.78-5.01 4.78h-1.26a4.62 4.62 0 0 1-4.09-2.43l-2.77-5.08a1.52 1.52 0 0 1 2.39-1.82l2.06 1.87"/></symbol>
+        <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M19.5 8a8.2 8.2 0 0 0-14.7-.3M19.5 8l-3.6-.4m3.6.4.6-3.7M4.5 16a8.2 8.2 0 0 0 14.7.3M4.5 16l3.6.4m-3.6-.4-.6 3.7"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></symbol>
+        <symbol id="i-pinch" viewBox="0 0 24 24"><path d="m9.4 11.1 2.8 1.8a2.4 2.4 0 0 0 3.85-1.3l1.25-4.9a1.25 1.25 0 0 1 2.45.55l-1 6.15a1.8 1.8 0 0 0 .3 1.25l.75 1.15a2.7 2.7 0 0 1-2.25 4.2h-4.2a4 4 0 0 1-2.8-1.13l-5.2-4.95a1.45 1.45 0 0 1 1.8-2.25L10 14M12 4.5v3m-4.75-.85 2 1.75m-.9 3.55-3-.25"/></symbol>
+        <symbol id="i-swipe" viewBox="0 0 24 24"><path d="M3.5 7.5h17m-14-3-3 3 3 3m11-6 3 3-3 3M9.3 16l2.55 2.9a2 2 0 0 0 1.5.67h2.35a2.5 2.5 0 0 0 2.48-2.2l.25-2a1.2 1.2 0 0 0-.9-1.3l-4.2-1.1v-2"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12m-6-6v12"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+        <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
+        <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+        <symbol id="i-memory-corner" viewBox="0 0 40 40">
+          <g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round">
+            <path d="M2 38V10a8 8 0 0 1 8-8h28M4.9 36c0-8 1-13 4-16 1.5-1.5 3-1 3 .7 0 1.6-1.7 2.8-3.1 2M36 4.9c-8 0-13 1-16 4-1.5 1.5-1 3 .7 3 1.6 0 2.8-1.7 2-3.1"/>
+            <path d="M4.9 28c2.5-1.9 3.4-4.3 2.9-7.5-2.4 1.7-3.3 4.1-2.9 7.5ZM28 4.9c-1.9 2.5-4.3 3.4-7.5 2.9 1.7-2.4 4.1-3.3 7.5-2.9Z"/>
+            <path d="M12 6v12m-5.2-9 10.4 6m0-6-10.4 6m5.2-7 1.6-1.4M12 8l-1.6-1.4M12 16l1.6 1.4M12 16l-1.6 1.4M8.6 10l-1.8.4m1.8-.4.3-1.6m6.5 5.6.3 1.6m-.3-1.6 1.8-.4m-1.8-3.6 1.8.4m-1.8-.4-.3-1.6m-6.5 5.6-.3 1.6m.3-1.6-1.8-.4"/>
+          </g>
+          <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+        </symbol>
+      </defs>
+    </svg>
+
+    <div class="observatory" id="app" data-mode="welcome" data-camera="off" data-photo="closed" data-spread="closed" data-scene-mode="compact" data-phase="compact">
+      <header class="masthead">
+        <div class="wordmark">
+          <svg class="wordmark__star icon" aria-hidden="true"><use href="#i-star"/></svg>
+          <span>Magic Christmas</span>
+        </div>
+        <p class="masthead__tagline">A Little Magic, A Lot of Memories.</p>
+
+        <details class="help">
+          <summary><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span>Controls &amp; privacy</span></summary>
+          <div class="help__body">
+            <h2>Make it yours</h2>
+            <p>Open your palm to spread the galaxy, make a fist to gather it, or show the back of your hand to stir the snow. Show a V sign to summon a Christmas wish.</p>
+            <p>Pinch or click a photo to lift it. Swipe to change photos. Drag to turn the scene or photo, scroll or spread both hands to zoom, and double-click to reset your view.</p>
+            <dl>
+              <div><dt><kbd>Space</kbd></dt><dd>Expand or gather the tree</dd></div>
+              <div><dt><kbd>Enter</kbd></dt><dd>View a memory</dd></div>
+              <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Change photo</dd></div>
+              <div><dt><kbd>Esc</kbd></dt><dd>Close a photo</dd></div>
+              <div><dt><kbd>Shift</kbd> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt><dd>Turn or tilt the tree</dd></div>
+              <div><dt><kbd>Home</kbd></dt><dd>Reset the view</dd></div>
+            </dl>
+            <div class="help__settings">
+              <button class="scene-button help__turbo" id="turbo-toggle" aria-pressed="false" aria-keyshortcuts="T" type="button"><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg><span>Turbo Spin</span><kbd aria-hidden="true">T</kbd></button>
+              <button class="scene-button help__greeting" id="greeting-toggle" aria-pressed="false" aria-keyshortcuts="G" type="button"><svg class="icon" aria-hidden="true"><use href="#i-peace"/></svg><span>Christmas wish</span><kbd aria-hidden="true">G</kbd></button>
+              <label class="help__quality">Graphics
+                <select id="graphics-quality" name="graphics-quality">
+                  <option value="auto">Auto</option>
+                  <option value="high">High</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="performance">Performance</option>
+                </select>
+              </label>
+            </div>
+            <p class="help__privacy">Camera and photos are processed on this device.</p>
+          </div>
+        </details>
+      </header>
+
+      <main class="stage" id="stage" aria-label="Interactive Christmas memory galaxy">
+        <div class="stage__light" aria-hidden="true"><div class="stage__wish-light"><div class="stage__aurora"></div></div></div>
+        <canvas class="stage__canvas" id="scene-canvas" aria-label="Interactive 3D Christmas tree with floating photos. Drag to turn the tree."></canvas>
+        <div class="stage__frame" aria-hidden="true"></div>
+        <div id="christmas-greeting" class="christmas-greeting" role="status" aria-hidden="true"><p><span data-wish-line></span> <span data-wish-line></span> <em data-wish-line></em></p><small data-wish-subtitle></small></div>
+
+        <div class="scene-readout">
+          <div class="scene-readout__details">
+            <div class="scene-readout__state">
+              <span class="scene-readout__signal" aria-hidden="true"></span>
+              <svg class="scene-readout__rotation icon" aria-hidden="true"><use href="#i-rotate"/></svg>
+              <span id="scene-mode" role="status">COMPACT MODE</span>
+              <span class="scene-readout__phase scene-readout__theme" id="greeting-theme" hidden>Warm Wishes</span>
+              <span class="scene-readout__phase" id="scene-phase"></span>
+            </div>
+            <label class="expansion-control">
+              <span>Expansion</span>
+              <span class="expansion-control__percent" id="expansion-percent" aria-hidden="true">0%</span>
+              <input class="expansion-control__range" id="expansion-slider" type="range" min="0" max="100" step="1" value="0">
+            </label>
+          </div>
+          <div class="scene-readout__gallery">
+            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+            <span id="gallery-count">10 memories</span>
+          </div>
+        </div>
+
+        <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+          <div class="welcome__ornament" aria-hidden="true"><svg class="icon"><use href="#i-star"/></svg></div>
+          <h1 id="welcome-title">Christmas <em>Memory Galaxy</em></h1>
+          <p class="welcome__subtitle">Open your hand to send memories into orbit.</p>
+          <div class="welcome__actions">
+            <button class="start-button" id="start" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
+              Start Experience
+            </button>
+            <button class="text-button" id="skip-camera" type="button">Explore without camera</button>
+          </div>
+        </section>
+
+        <p class="render-fallback" id="fallback" role="status" hidden>Reduced graphics mode</p>
+
+        <aside class="camera glass" aria-label="Camera and hand tracking">
+          <div class="camera-preview" id="camera-preview" hidden>
+            <video id="camera-video" aria-label="Local camera preview" autoplay muted playsinline></video>
+            <button class="icon-button mirror-button" id="mirror" type="button" aria-label="Mirror camera preview" title="Mirror camera preview" aria-pressed="true">
+              <svg class="icon" aria-hidden="true"><use href="#i-mirror"/></svg>
+            </button>
+          </div>
+          <div class="camera__body">
+            <div class="camera__toolbar">
+              <div class="camera__state">
+                <span class="status-light" aria-hidden="true"></span>
+                <span id="camera-status" role="status">Camera off</span>
+              </div>
+              <button class="icon-button camera__toggle" id="camera-toggle" type="button" aria-label="Turn on camera" title="Turn on camera" aria-pressed="false">
+                <svg class="icon camera-icon-off" aria-hidden="true"><use href="#i-video-off"/></svg>
+                <svg class="icon camera-icon-on" aria-hidden="true"><use href="#i-video"/></svg>
+              </button>
+            </div>
+            <p class="camera__tracking" id="tracking-status">Hand tracking off</p>
+            <span class="gesture-state" id="gesture-status" data-gesture="none" aria-label="Current gesture">No gesture</span>
+          </div>
+        </aside>
+
+        <div class="scene-controls glass" role="group" aria-label="Scene controls">
+          <button id="scene-toggle" class="scene-button" type="button" aria-pressed="false"><svg class="icon scene-button__expand" aria-hidden="true"><use href="#i-open"/></svg><svg class="icon scene-button__gather" aria-hidden="true"><use href="#i-fist"/></svg><span>Expand tree</span></button>
+          <button id="scene-extract" class="scene-button" type="button"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span>View memory</span></button>
+          <div class="scene-controls__zoom" role="group" aria-label="Scene zoom">
+            <button id="scene-zoom-out" class="icon-button" type="button" aria-label="Zoom out" title="Zoom out"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <button id="scene-zoom-in" class="icon-button" type="button" aria-label="Zoom in" title="Zoom in"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+
+        <div class="greeting-controls glass" id="greeting-controls" role="group" aria-label="Christmas wish controls" hidden>
+          <p><span><strong>V or swipe</strong> Change wish</span><span><strong>Pinch</strong> Focus card</span><span><strong>Hold palm or fist</strong> Exit</span></p>
+          <div class="greeting-controls__actions">
+            <button class="icon-button" id="greeting-prev" type="button" aria-label="Previous wish" title="Previous wish"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+            <button class="icon-button" id="greeting-next" type="button" aria-label="Next wish" title="Next wish"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+            <button class="scene-button" id="greeting-language" type="button" aria-label="Show the greeting in Chinese">中文</button>
+            <button class="scene-button greeting-controls__exit" id="greeting-exit" type="button"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span>Exit greeting</span></button>
+          </div>
+        </div>
+        <div class="utility" role="group" aria-label="Photos and display settings">
+          <button class="utility__upload glass" id="upload" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+            <span>Upload photos <small>JPG, PNG or WebP</small></span>
+          </button>
+          <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+          <div class="utility__toolbar glass">
+            <button class="icon-button" id="reset" type="button" aria-label="Reset scene" title="Reset scene"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
+            <button class="icon-button" id="sound" type="button" aria-label="Sound" title="Sound" aria-pressed="false">
+              <svg class="icon sound-icon-off" aria-hidden="true"><use href="#i-volume-off"/></svg>
+              <svg class="icon sound-icon-on" aria-hidden="true"><use href="#i-volume"/></svg>
+            </button>
+            <button class="icon-button" id="fullscreen" type="button" aria-label="Fullscreen" title="Fullscreen" aria-pressed="false">
+              <svg class="icon full-icon-enter" aria-hidden="true"><use href="#i-full"/></svg>
+              <svg class="icon full-icon-exit" aria-hidden="true"><use href="#i-full-exit"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hand-cursor" id="hand-cursor" hidden aria-hidden="true"></div>
+        <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      </main>
+
+      <dialog id="memory-viewer" class="memory-viewer" aria-label="Memory viewer" aria-describedby="photo-title">
+        <div class="memory-viewer__frame">
+          <figure class="memory-viewer__portrait">
+            <div class="memory-viewer__art">
+              <img class="memory-viewer__image" alt="" draggable="false">
+              <img class="memory-viewer__image" alt="" draggable="false">
+            </div>
+            <figcaption class="memory-viewer__caption" id="photo-title" aria-live="polite"></figcaption>
+            <div class="memory-viewer__engraving" aria-hidden="true">
+              <svg class="memory-viewer__corner"><use href="#i-memory-corner"/></svg>
+              <svg class="memory-viewer__corner"><use href="#i-memory-corner"/></svg>
+              <svg class="memory-viewer__corner"><use href="#i-memory-corner"/></svg>
+              <svg class="memory-viewer__corner"><use href="#i-memory-corner"/></svg>
+              <span class="memory-viewer__divider"></span>
+            </div>
+          </figure>
+        </div>
+        <canvas class="memory-viewer__sparks" aria-hidden="true"></canvas>
+        <p class="memory-viewer__status" role="status"></p>
+        <div class="photo-controls glass" id="photo-controls" role="group" aria-label="Memory controls">
+          <button class="icon-button" id="photo-prev" type="button" aria-label="Previous photo" title="Previous photo"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button>
+          <span class="photo-controls__count" id="photo-count" aria-live="polite"></span>
+          <button class="icon-button" id="photo-next" type="button" aria-label="Next photo" title="Next photo"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+          <div class="photo-controls__tools">
+            <button class="icon-button" id="photo-zoom-out" type="button" aria-label="Zoom out of photo" title="Zoom out of photo"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+            <button class="icon-button" id="photo-zoom-in" type="button" aria-label="Zoom in on photo" title="Zoom in on photo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button class="icon-button photo-controls__close" id="photo-close" type="button" aria-label="Close photo" title="Close photo" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+          </div>
+        </div>
+      </dialog>
+
+      <section class="gesture-guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">Gesture guide</h2>
+        <ul class="gesture-guide__steps">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg><span><strong>Open your hand</strong><small>Expand the galaxy</small></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-fist"/></svg><span><strong>Make a fist</strong><small>Gather the tree</small></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg><span><strong>Back of hand</strong><small>Stir the snow</small></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-peace"/></svg><span><strong>Show a V sign</strong><small>Open or change a wish</small></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-pinch"/></svg><span><strong>Pinch</strong><small>Extract a memory</small></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-swipe"/></svg><span><strong>Swipe</strong><small>Change photo</small></span></li>
+        </ul>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
