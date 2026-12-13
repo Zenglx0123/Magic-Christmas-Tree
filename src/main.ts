@@ -346,17 +346,22 @@ function updateExpansionTarget(target: number, audible: boolean) {
 }
 
 function onCameraState(state: TrackerState) {
+  if (state.status === 'loading' && cameraState === 'loading') {
+    trackingStatus.textContent = state.message ?? 'Loading hand model…';
+    return;
+  }
   cameraState = state.status;
   app.dataset.camera = state.status;
   const busy = state.status === 'starting';
   const live = state.status === 'active';
-  cameraToggle.setAttribute('aria-pressed', String(busy || live));
-  cameraToggle.setAttribute('aria-label', busy ? 'Cancel camera startup' : live ? 'Turn off camera' : 'Turn on camera');
+  const playing = live || state.status === 'loading';
+  cameraToggle.setAttribute('aria-pressed', String(busy || playing));
+  cameraToggle.setAttribute('aria-label', busy ? 'Cancel camera startup' : playing ? 'Turn off camera' : 'Turn on camera');
   cameraToggle.title = cameraToggle.getAttribute('aria-label')!;
-  cameraStatus.textContent = busy ? 'Starting camera' : live ? 'Camera on' : state.status === 'error' ? 'Camera unavailable' : 'Camera off';
-  trackingStatus.textContent = busy ? (state.message ?? 'Loading the hand model') : live ? 'Show your hand' : 'Hand tracking off';
-  cameraPreview.hidden = !live;
-  startButton.disabled = busy;
+  cameraStatus.textContent = busy ? 'Starting camera' : playing ? 'Camera on' : 'Camera off';
+  trackingStatus.textContent = state.message ?? (live ? 'Show your hand' : 'Hand tracking off');
+  cameraPreview.hidden = !playing;
+  startButton.disabled = busy || state.status === 'loading';
   if (!live) {
     greetingGestures.resetTracking(performance.now());
     handTurbo = false;
@@ -502,7 +507,7 @@ function moveCanvasDrag(event: PointerEvent, state: CanvasDrag) {
 startButton.addEventListener('click', () => activate(true));
 element('skip-camera').addEventListener('click', () => activate(false));
 cameraToggle.addEventListener('click', () => {
-  if (cameraState === 'active' || cameraState === 'starting') tracker.stop();
+  if (cameraState === 'active' || cameraState === 'loading' || cameraState === 'starting') tracker.stop();
   else activate(true);
 });
 mirror.addEventListener('click', () => {

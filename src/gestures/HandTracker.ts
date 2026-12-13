@@ -1,16 +1,19 @@
 import type { HandLandmarker } from '@mediapipe/tasks-vision';
+import { loadHandAssets, type HandAssets } from './HandAssets';
 import { GestureRecognizer, type GestureFrame, type HandObservation } from './GestureRecognizer';
 
 export type { GestureFrame } from './GestureRecognizer';
 
 export interface TrackerState {
-  status: 'off' | 'starting' | 'active' | 'error';
+  status: 'off' | 'starting' | 'loading' | 'active' | 'error';
   message?: string;
 }
 
 interface TrackingSession {
   abort: AbortController;
   stream?: MediaStream;
+  assets?: HandAssets;
+  startupTimeout?: number;
   worker?: Worker;
   detector?: HandLandmarker;
   cancelFrame?: () => void;
@@ -125,18 +128,36 @@ export class HandTracker {
       await this.video.play();
       if (!this.current(session)) return;
 
-      this.onState({ status: 'starting', message: 'Loading the on-device hand model…' });
+      // Permission and playback have succeeded. Keep the preview live during model setup.
+      this.loading(session, 'Loading hand model…');
+      session.assets = await loadHandAssets(signal, message => this.loading(session, message));
+      if (!this.current(session)) return;
+      this.loading(session, 'Starting hand tracking…');
       try {
         await this.openWorker(session);
       } catch {
-        if (this.current(session)) await this.openInline(session);
+        if (!this.current(session)) return;
+        this.loading(session, 'Starting hand tracking…');
+        await this.openInline(session);
       }
       if (!this.current(session)) return;
+      window.clearTimeout(session.startupTimeout);
       this.onState({ status: 'active' });
       this.scheduleFrame(session);
     } catch (error) {
-      this.fail(session, cameraError(error));
+      this.fail(session, session.startupTimeout !== undefined
+        ? 'Hand model failed. Check your connection and tap the camera to retry.'
+        : cameraError(error));
     }
+  }
+
+  private loading(session: TrackingSession, message: string): void {
+    if (!this.current(session)) return;
+    window.clearTimeout(session.startupTimeout);
+    session.startupTimeout = window.setTimeout(() => {
+      this.fail(session, 'Hand tracking timed out. Tap the camera to retry.');
+    }, 100_000);
+    this.onState({ status: 'loading', message });
   }
 
   stop(): void {
@@ -159,7 +180,8 @@ export class HandTracker {
       await new Promise<void>((resolve, reject) => {
         let ready = false;
         const signal = session.abort.signal;
-        const deadline = window.setTimeout(() => fail(new Error('Hand worker timed out')), 12_000);
+        // Large downloads have finished. This timeout only covers the worker and its loader.
+        const deadline = window.setTimeout(() => fail(new Error('Hand worker timed out')), 35_000);
         const cancel = () => {
           window.clearTimeout(deadline);
           reject(new DOMException('Tracker stopped', 'AbortError'));
@@ -193,8 +215,7 @@ export class HandTracker {
         worker.postMessage({
           type: 'initialize',
           moduleUrl: baseUrl('mediapipe/vision_bundle.mjs'),
-          wasmUrl: baseUrl('mediapipe/wasm'),
-          modelUrl: baseUrl('models/hand_landmarker.task'),
+          ...session.assets,
         });
       });
     } catch (error) {
@@ -208,11 +229,11 @@ export class HandTracker {
     // Emscripten briefly uses document-wide state while it loads. Serialize inline startup across retries.
     const setup = this.inlineInitialization.then(async () => {
       if (!this.current(session)) return;
-      const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision');
-      const fileset = await FilesetResolver.forVisionTasks(baseUrl('mediapipe/wasm'));
-      if (!this.current(session)) return;
+      const { HandLandmarker } = await import('@mediapipe/tasks-vision');
+      if (!this.current(session) || !session.assets) return;
+      const { fileset, model } = session.assets;
       const detector = await HandLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: baseUrl('models/hand_landmarker.task'), delegate: 'CPU' },
+        baseOptions: { modelAssetBuffer: model, delegate: 'CPU' },
         runningMode: 'VIDEO',
         numHands: 2,
         minHandDetectionConfidence: 0.56,
@@ -235,7 +256,11 @@ export class HandTracker {
     this.recognizer.reset();
     this.onFrame(none);
     try {
+      this.loading(session, 'Restarting hand tracking…');
       await this.openInline(session);
+      if (!this.current(session)) return;
+      window.clearTimeout(session.startupTimeout);
+      this.onState({ status: 'active' });
       this.scheduleFrame(session);
     } catch (error) {
       this.fail(session, cameraError(error));
@@ -324,6 +349,7 @@ export class HandTracker {
   private release(session: TrackingSession): void {
     this.session = undefined;
     session.abort.abort();
+    window.clearTimeout(session.startupTimeout);
     session.cancelFrame?.();
     window.clearTimeout(session.frameTimeout);
     session.worker?.terminate();

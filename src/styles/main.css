@@ -721,7 +721,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 0 9px rgb(157 237 177 / 52%);
 }
 
-.observatory[data-camera="starting"] .status-light {
+.observatory:is([data-camera="starting"], [data-camera="loading"]) .status-light {
   background: #ebca83;
   animation: tracking-glint 1.1s ease-in-out infinite;
 }
@@ -1376,8 +1376,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
     bottom: calc(var(--dock-bottom) + 111px);
   }
 
-  .observatory[data-camera="active"] .scene-controls,
-  .observatory[data-camera="active"] .greeting-controls {
+  .observatory:is([data-camera="active"], [data-camera="loading"]) .scene-controls,
+  .observatory:is([data-camera="active"], [data-camera="loading"]) .greeting-controls {
     bottom: calc(var(--dock-bottom) + 200px);
   }
 
@@ -1392,7 +1392,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
     line-height: 1.35;
   }
   .observatory[data-mode="live"] .render-fallback { bottom: calc(var(--dock-bottom) + 167px); }
-  .observatory[data-mode="live"][data-camera="active"] .render-fallback { bottom: calc(var(--dock-bottom) + 256px); }
+  .observatory[data-mode="live"]:is([data-camera="active"], [data-camera="loading"]) .render-fallback { bottom: calc(var(--dock-bottom) + 256px); }
   .observatory[data-mode="live"] .toast { top: calc(var(--readout-top) + 81px); }
 
   .gesture-guide {

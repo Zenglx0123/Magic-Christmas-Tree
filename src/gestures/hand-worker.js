@@ -4,10 +4,9 @@ let detector;
 self.onmessage = async ({ data }) => {
   if (data.type === 'initialize') {
     try {
-      const { FilesetResolver, HandLandmarker } = await import(/* @vite-ignore */ data.moduleUrl);
-      const fileset = await FilesetResolver.forVisionTasks(data.wasmUrl);
+      const { HandLandmarker } = await import(/* @vite-ignore */ data.moduleUrl);
       const config = {
-        baseOptions: { modelAssetPath: data.modelUrl, delegate: 'CPU' },
+        baseOptions: { modelAssetBuffer: data.model, delegate: 'CPU' },
         runningMode: 'VIDEO',
         numHands: 2,
         minHandDetectionConfidence: 0.56,
@@ -16,7 +15,7 @@ self.onmessage = async ({ data }) => {
       };
 
       // CPU inference keeps the visual scene's WebGL pipeline free of inference work.
-      detector = await HandLandmarker.createFromOptions(fileset, config);
+      detector = await HandLandmarker.createFromOptions(data.fileset, config);
       self.postMessage({ type: 'ready' });
     } catch (error) {
       self.postMessage({ type: 'error', message: String(error) });
