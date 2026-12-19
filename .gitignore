@@ -11,3 +11,5 @@ outputs/
 *.pem
 *.key
 *.local
+.vercel
+.env*

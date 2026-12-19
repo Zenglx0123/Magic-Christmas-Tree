@@ -7,7 +7,6 @@ import type { PhotoSystem } from './scene/PhotoSystem';
 import { PhotoViewer } from './ui/PhotoViewer';
 import { greetingThemes, type GreetingLocale } from './scene/GreetingThemes';
 import { ReducedScene } from './scene/ReducedScene';
-import { Sound } from './ui/Sound';
 
 function element<T extends HTMLElement>(id: string) {
   const node = document.getElementById(id);
@@ -20,6 +19,7 @@ const stage = element('stage');
 const canvas = element<HTMLCanvasElement>('scene-canvas');
 const fallbackNotice = element('fallback');
 const cameraPreview = element('camera-preview');
+const cameraPanel = cameraPreview.closest('.camera') as HTMLElement;
 const cameraToggle = element<HTMLButtonElement>('camera-toggle');
 const mirror = element<HTMLButtonElement>('mirror');
 const cameraStatus = element('camera-status');
@@ -33,16 +33,13 @@ const photoNext = element<HTMLButtonElement>('photo-next');
 const sceneToggle = element<HTMLButtonElement>('scene-toggle');
 const sceneExtract = element<HTMLButtonElement>('scene-extract');
 const turboButton = element<HTMLButtonElement>('turbo-toggle');
-const qualitySelect = element<HTMLSelectElement>('graphics-quality');
 const fileButton = element<HTMLButtonElement>('upload');
 const fileInput = element<HTMLInputElement>('photo-input');
-const soundButton = element<HTMLButtonElement>('sound');
 const fullscreenButton = element<HTMLButtonElement>('fullscreen');
+const cameraHelpStatus = element('camera-help-status');
 const toast = element('toast');
 const startButton = element<HTMLButtonElement>('start');
 const galleryCount = element('gallery-count');
-const expansionSlider = element<HTMLInputElement>('expansion-slider');
-const expansionPercent = element('expansion-percent');
 const modeReadout = element('scene-mode');
 const phaseReadout = element('scene-phase');
 const greetingMessage = element('christmas-greeting');
@@ -51,19 +48,18 @@ const greetingExit = element<HTMLButtonElement>('greeting-exit');
 const greetingControls = element('greeting-controls');
 const greetingThemeLabel = element('greeting-theme');
 const greetingLanguage = element<HTMLButtonElement>('greeting-language');
+const hideUiButton = element<HTMLButtonElement>('hide-ui');
+const showUiButton = element<HTMLButtonElement>('show-ui');
 const pointer = new Vector2();
 const selectionPoint = new Vector2();
 const handPoint = new Vector2();
 const dwellStart = new Vector2();
-const sound = new Sound();
 const dragThreshold = 5;
 const singleClickDelay = 500;
 let spreadOpen = false;
 let expansionTarget = 0;
-let shownExpansion = 0;
 let shownPhase: GalaxyPhase = 'compact';
 let manualUntil = 0;
-let sliderDrag = false;
 let lastGesture: GestureFrame['gesture'] = 'none';
 let gestureFeedbackUntil = 0;
 let pointingSince = 0;
@@ -85,7 +81,17 @@ let selectionTimer = 0;
 let suppressCanvasClick = false;
 let drag: CanvasDrag | null = null;
 let cameraState: TrackerState['status'] = 'off';
+let uiHidden = false;
+const touches = new Map<number, { x: number; y: number }>();
+let pinch: { distance: number; expansion: number } | null = null;
 stage.tabIndex = -1;
+
+// 手机端摄像头面板出现在左下方时，把底部场景控件抬到面板上方；面板高度变化（预览出现/隐藏）也保持间距。
+function syncCameraPanelHeight() {
+  const shown = !app.matches('[data-camera="off"], [data-camera="error"]');
+  app.style.setProperty('--camera-h', shown ? `${cameraPanel.offsetHeight}px` : '0px');
+}
+new ResizeObserver(syncCameraPanelHeight).observe(cameraPanel);
 
 interface CanvasDrag {
   id: number;
@@ -108,6 +114,39 @@ const phases: Record<GalaxyPhase, string> = {
   compact: '', charge: 'Energy Charge', shockwave: 'Golden Shockwave',
   explosion: 'Magic Explosion', idle: '',
 };
+
+// 右上角帮助面板里的摄像头状态全部用中文显示（摄像头面板与提示条沿用英文状态原文）。
+const cameraHelpErrors: Record<string, string> = {
+  'Camera permission was denied. You can still use your mouse and keyboard.': '摄像头权限被拒绝，仍可使用鼠标和键盘。',
+  'No camera was found. You can still use your mouse and keyboard.': '未找到摄像头，仍可使用鼠标和键盘。',
+  'The camera is busy or unavailable. You can still use your mouse and keyboard.': '摄像头被占用或不可用，仍可使用鼠标和键盘。',
+  'Camera access is blocked here. Open the experience on localhost or HTTPS.': '此页面无法访问摄像头，请在 localhost 或 HTTPS 下打开。',
+  'The hand tracker could not start. You can still use your mouse and keyboard.': '手势追踪未能启动，仍可使用鼠标和键盘。',
+  'Camera access requires a supported browser on localhost or HTTPS.': '摄像头访问需要受支持的浏览器，并在 localhost 或 HTTPS 下打开。',
+  'This browser cannot run the hand model. Use your mouse or keyboard.': '此浏览器无法运行手势模型，请使用鼠标或键盘。',
+  'The camera stopped. Reconnect it or continue with your mouse and keyboard.': '摄像头已停止，请重新连接或继续使用鼠标和键盘。',
+  'Hand tracking timed out. Tap the camera to retry.': '手势追踪超时，请重新打开开关重试。',
+  'Hand model failed. Check your connection and tap the camera to retry.': '手势模型加载失败，请检查网络后重新打开开关重试。',
+};
+
+function cameraHelpText(status: TrackerState['status'], message?: string) {
+  switch (status) {
+    case 'starting': return '正在请求摄像头权限…';
+    case 'loading': {
+      const progress = message?.match(/Hand model · (\d+)\/(\d+)/);
+      if (progress) return `正在加载手势模型（${progress[1]}/${progress[2]}）…`;
+      if (message?.startsWith('Starting hand tracking')) return '正在启动手势追踪…';
+      return '正在加载手势模型…';
+    }
+    case 'active': return '已开启 —— 手势追踪运行中，把手伸到摄像头前即可。';
+    case 'error': return `启动失败：${cameraErrorText(message)}`;
+    default: return '已关闭 —— 摄像头保持关闭，直到你在这里打开。';
+  }
+}
+
+function cameraErrorText(message?: string) {
+  return (message && cameraHelpErrors[message]) ?? '摄像头未能启动，仍可使用鼠标和键盘。';
+}
 
 function displayMode() {
   let mode = shownPhase === 'compact' ? 'compact' : 'galaxy';
@@ -174,7 +213,7 @@ function exitGreeting(compact = false) {
   window.clearInterval(greetingWatchdog);
   if (compact) {
     stopTurbo();
-    updateExpansionTarget(0, false);
+    updateExpansionTarget(0);
   }
   (scene ?? reduced)?.setGreeting(false, compact);
 }
@@ -213,22 +252,23 @@ function applyGreetingTheme() {
   (scene ?? reduced)?.setGreetingTheme(greetingTheme, greetingLocale);
 }
 
-function reportExpansion(progress: number, phase: GalaxyPhase) {
+function reportExpansion(_progress: number, phase: GalaxyPhase) {
   if (shownPhase !== phase) {
     shownPhase = phase;
     app.dataset.phase = phase;
     phaseReadout.textContent = phases[phase];
     displayMode();
   }
-  const percent = Math.round(progress * 100);
-  if (shownExpansion !== percent) {
-    shownExpansion = percent;
-    expansionPercent.textContent = `${percent}%`;
-    stage.style.setProperty('--expansion', String(percent / 100));
-  }
-  if (!sliderDrag && !(document.activeElement === expansionSlider && performance.now() < manualUntil)) {
-    expansionSlider.value = String(percent);
-  }
+}
+
+function setUiHidden(hidden: boolean) {
+  uiHidden = hidden;
+  app.dataset.ui = hidden ? 'hidden' : 'shown';
+  showUiButton.hidden = !hidden;
+  hideUiButton.setAttribute('aria-pressed', String(hidden));
+  hideUiButton.setAttribute('aria-label', hidden ? 'Show interface' : 'Hide interface');
+  hideUiButton.title = hideUiButton.getAttribute('aria-label')!;
+  if (hidden && document.activeElement === hideUiButton) stage.focus({ preventScroll: true });
 }
 
 function announce(message: string) {
@@ -249,7 +289,6 @@ function photoChanged(photo: Parameters<ConstructorParameters<typeof PhotoSystem
     cancelCanvasSelection();
     canvas.style.cursor = '';
     photoViewer.show(photo.memory, photo.index, photo.count);
-    sound.play('photo');
   } else if (photoViewer.visible) {
     photoViewer.close();
   }
@@ -280,7 +319,6 @@ function useReducedMode() {
   sceneExtract.disabled = true;
   turboButton.disabled = true;
   greetingButton.disabled = false;
-  qualitySelect.disabled = true;
   reduced = new ReducedScene(stage, canvas, reportExpansion, finishGreeting);
   reduced.setIntro(app.dataset.mode === 'welcome');
   reduced.setExpansion(expansionTarget);
@@ -300,7 +338,7 @@ try {
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
   useReducedMode();
-  announce('The graphics context was interrupted. Reduced graphics mode is active.');
+  announce('画面渲染已中断，已切换为精简图形模式。');
 });
 
 const tracker = new HandTracker(
@@ -320,19 +358,30 @@ function activate(camera: boolean) {
   if (camera) void tracker.start();
 }
 
-function setSpread(open: boolean, audible = true) {
+function setSpread(open: boolean) {
   manualUntil = performance.now() + 390;
-  setExpansion(Number(open), false, audible);
+  setExpansion(Number(open), false);
 }
 
-function setExpansion(value: number, direct: boolean, audible = true) {
+function setExpansion(value: number, direct: boolean) {
   const target = Math.min(1, Math.max(0, value));
   if (greetingMode) return;
-  updateExpansionTarget(target, audible);
+  updateExpansionTarget(target);
   (scene ?? reduced)?.setExpansion(target, direct);
 }
 
-function updateExpansionTarget(target: number, audible: boolean) {
+function applyPinchExpansion() {
+  if (!pinch || touches.size < 2) return;
+  const [a, b] = [...touches.values()];
+  const distance = Math.hypot(a.x - b.x, a.y - b.y);
+  const box = stage.getBoundingClientRect();
+  // 双指张开约跨过屏幕较短边 62% 的距离即可从收拢到完全展开。
+  const span = Math.max(160, Math.min(box.width, box.height) * .62);
+  manualUntil = performance.now() + 900;
+  setExpansion(pinch.expansion + (distance - pinch.distance) / span, true);
+}
+
+function updateExpansionTarget(target: number) {
   expansionTarget = target;
   const open = target > .015;
   const changed = open !== spreadOpen;
@@ -342,12 +391,12 @@ function updateExpansionTarget(target: number, audible: boolean) {
     sceneToggle.querySelector('span')!.textContent = open ? 'Gather tree' : 'Expand tree';
   }
   spreadOpen = open;
-  if (changed && audible) sound.play(open ? 'expand' : 'gather');
 }
 
 function onCameraState(state: TrackerState) {
   if (state.status === 'loading' && cameraState === 'loading') {
     trackingStatus.textContent = state.message ?? 'Loading hand model…';
+    cameraHelpStatus.textContent = cameraHelpText('loading', state.message);
     return;
   }
   cameraState = state.status;
@@ -355,13 +404,14 @@ function onCameraState(state: TrackerState) {
   const busy = state.status === 'starting';
   const live = state.status === 'active';
   const playing = live || state.status === 'loading';
-  cameraToggle.setAttribute('aria-pressed', String(busy || playing));
-  cameraToggle.setAttribute('aria-label', busy ? 'Cancel camera startup' : playing ? 'Turn off camera' : 'Turn on camera');
+  cameraToggle.setAttribute('aria-checked', String(busy || playing));
+  cameraToggle.setAttribute('aria-label', busy ? '取消启动摄像头' : playing ? '关闭摄像头' : '开启摄像头');
   cameraToggle.title = cameraToggle.getAttribute('aria-label')!;
   cameraStatus.textContent = busy ? 'Starting camera' : playing ? 'Camera on' : 'Camera off';
   trackingStatus.textContent = state.message ?? (live ? 'Show your hand' : 'Hand tracking off');
+  cameraHelpStatus.textContent = cameraHelpText(state.status, state.message);
   cameraPreview.hidden = !playing;
-  startButton.disabled = busy || state.status === 'loading';
+  syncCameraPanelHeight();
   if (!live) {
     greetingGestures.resetTracking(performance.now());
     handTurbo = false;
@@ -375,7 +425,7 @@ function onCameraState(state: TrackerState) {
     gestureStatus.dataset.gesture = 'none';
     pointingSince = 0;
   }
-  if (state.status === 'error' && state.message) announce(state.message);
+  if (state.status === 'error' && state.message) announce(cameraErrorText(state.message));
 }
 
 function onGesture(frame: GestureFrame) {
@@ -420,7 +470,6 @@ function onGesture(frame: GestureFrame) {
         && scene && !scene.photos.active && !scene.photos.hover(handPoint)) {
         if (scene.selectOrnament(handPoint)) {
           dwellFired = true;
-          sound.play('spark');
         }
       }
     }
@@ -437,7 +486,7 @@ function onGesture(frame: GestureFrame) {
     } else if (action === 'next' || action === 'previous') {
       changeGreetingTheme(action === 'next' ? 1 : -1, now);
     } else if (action === 'pinch' && cursor && scene?.focusGreetingCard(handPoint)) {
-      sound.play('spark');
+      // Greeting card focus is acknowledged by the card's own highlight.
     }
     return;
   }
@@ -504,11 +553,12 @@ function moveCanvasDrag(event: PointerEvent, state: CanvasDrag) {
   scene.dragRotation(dx / state.width, -dy / state.height, elapsed);
 }
 
-startButton.addEventListener('click', () => activate(true));
-element('skip-camera').addEventListener('click', () => activate(false));
+startButton.addEventListener('click', () => activate(false));
 cameraToggle.addEventListener('click', () => {
   if (cameraState === 'active' || cameraState === 'loading' || cameraState === 'starting') tracker.stop();
   else activate(true);
+  cameraToggle.closest('details')?.removeAttribute('open');
+  stage.focus({ preventScroll: true });
 });
 mirror.addEventListener('click', () => {
   const enabled = mirror.getAttribute('aria-pressed') !== 'true';
@@ -533,21 +583,10 @@ greetingExit.addEventListener('click', () => {
   exitGreeting();
   stage.focus({ preventScroll: true });
 });
-qualitySelect.value = 'auto';
-qualitySelect.addEventListener('change', () => {
-  const preference = qualitySelect.value;
-  if (preference === 'auto' || preference === 'high' || preference === 'balanced' || preference === 'performance') {
-    scene?.setQualityPreference(preference);
-  }
-});
-expansionSlider.addEventListener('pointerdown', () => { sliderDrag = true; });
-function releaseExpansionSlider() { sliderDrag = false; }
-window.addEventListener('pointerup', releaseExpansionSlider);
-window.addEventListener('pointercancel', releaseExpansionSlider);
-expansionSlider.addEventListener('blur', releaseExpansionSlider);
-expansionSlider.addEventListener('input', () => {
-  manualUntil = performance.now() + 900;
-  setExpansion(expansionSlider.valueAsNumber / 100, true);
+hideUiButton.addEventListener('click', () => setUiHidden(true));
+showUiButton.addEventListener('click', () => {
+  setUiHidden(false);
+  stage.focus({ preventScroll: true });
 });
 sceneExtract.addEventListener('click', () => scene?.photos.extract());
 element('scene-zoom-in').addEventListener('click', () => zoomBy(-118));
@@ -572,7 +611,7 @@ element('reset').addEventListener('click', () => {
     return;
   }
   stopTurbo();
-  setSpread(false, false);
+  setSpread(false);
   (scene ?? reduced)?.reset();
   stage.focus({ preventScroll: true });
 });
@@ -586,24 +625,14 @@ fileInput.addEventListener('change', async () => {
     const count = await scene.photos.addFiles(selection);
     if (count) {
       activate(false);
-      announce(`${count} ${count === 1 ? 'memory' : 'memories'} added to your tree.`);
+      announce(`已添加 ${count} 张回忆照片到圣诞树。`);
     } else {
-      announce('No images added. Use JPG, PNG or WebP files up to 40 MiB. The tree holds 24 memories.');
+      announce('未添加照片。请使用 40 MiB 以内的 JPG、PNG 或 WebP 文件，圣诞树最多容纳 24 张回忆照片。');
     }
   } catch {
-    announce('These images could not be opened. Try a different file.');
+    announce('这些图片无法打开，请尝试其他文件。');
   } finally {
     fileButton.removeAttribute('aria-busy');
-  }
-});
-soundButton.addEventListener('click', async () => {
-  soundButton.disabled = true;
-  try {
-    soundButton.setAttribute('aria-pressed', String(await sound.toggle()));
-  } catch {
-    announce('Sound is unavailable in this browser.');
-  } finally {
-    soundButton.disabled = false;
   }
 });
 fullscreenButton.addEventListener('click', async () => {
@@ -611,7 +640,7 @@ fullscreenButton.addEventListener('click', async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await app.requestFullscreen();
   } catch {
-    announce('Fullscreen is unavailable in this browser.');
+    announce('当前浏览器不支持全屏。');
   }
 });
 document.addEventListener('fullscreenchange', () => {
@@ -621,6 +650,13 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) greetingGestures.resumeTracking(performance.now());
 });
 stage.addEventListener('pointermove', (event) => {
+  if (touches.has(event.pointerId)) {
+    touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch) {
+      applyPinchExpansion();
+      return;
+    }
+  }
   setPointer(event);
   if (drag && event.pointerId === drag.id) {
     moveCanvasDrag(event, drag);
@@ -638,6 +674,21 @@ stage.addEventListener('pointerleave', () => {
   stage.style.removeProperty('--parallax-y');
 });
 canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'touch' || !scene || scene.photos.viewing || greetingMode || app.dataset.mode !== 'live') return;
+  touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (touches.size === 2) {
+    const [a, b] = [...touches.values()];
+    if (drag) finishCanvasDrag(drag.id);
+    pinch = {
+      distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      expansion: expansionTarget,
+    };
+    suppressCanvasClick = true;
+    cancelCanvasSelection();
+    scene.hover(null);
+  }
+});
+canvas.addEventListener('pointerdown', (event) => {
   if (!scene || scene.photos.viewing || greetingMode || !event.isPrimary || event.button !== 0) return;
   suppressCanvasClick = false;
   const box = stage.getBoundingClientRect();
@@ -650,16 +701,24 @@ canvas.addEventListener('pointerdown', (event) => {
 canvas.addEventListener('lostpointercapture', (event) => finishCanvasDrag(event.pointerId));
 window.addEventListener('pointercancel', (event) => finishCanvasDrag(event.pointerId));
 window.addEventListener('pointerup', (event) => finishCanvasDrag(event.pointerId));
+const releaseTouch = (event: PointerEvent) => {
+  if (!touches.delete(event.pointerId)) return;
+  if (touches.size < 2) pinch = null;
+};
+window.addEventListener('pointerup', releaseTouch);
+window.addEventListener('pointercancel', releaseTouch);
 window.addEventListener('blur', () => {
   cancelCanvasSelection();
   if (drag) finishCanvasDrag(drag.id);
+  touches.clear();
+  pinch = null;
 });
 canvas.addEventListener('click', (event) => {
   cancelCanvasSelection();
   if (!scene || scene.photos.active || event.detail > 1) return;
   mapPointer(event.clientX, event.clientY, selectionPoint);
   if (greetingMode) {
-    if (!greetingClosing && scene.focusGreetingCard(selectionPoint, false)) sound.play('spark');
+    if (!greetingClosing) scene.focusGreetingCard(selectionPoint, false);
     return;
   }
   if (suppressCanvasClick) return;
@@ -672,7 +731,7 @@ canvas.addEventListener('click', (event) => {
   selectionTimer = window.setTimeout(() => {
     selectionTimer = 0;
     if (!scene || greetingMode || scene.photos.active) return;
-    if (scene.selectOrnament(selectionPoint)) sound.play('spark');
+    scene.selectOrnament(selectionPoint);
   }, event.pointerType === 'touch' ? 0 : singleClickDelay);
 });
 canvas.addEventListener('dblclick', (event) => {
@@ -686,7 +745,11 @@ stage.addEventListener('wheel', (event) => {
   if (!(event.target instanceof HTMLCanvasElement) || app.dataset.mode !== 'live') return;
   event.preventDefault();
   if (greetingMode) return;
-  zoomBy(Math.max(-140, Math.min(140, event.deltaY)));
+  // 滚轮向上（deltaY < 0）展开树体，向下收拢；兼容按行/按页上报的浏览器。
+  const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 400 : 1;
+  const delta = Math.max(-140, Math.min(140, event.deltaY * unit));
+  manualUntil = performance.now() + 900;
+  setExpansion(expansionTarget - delta / 620, true);
 }, { passive: false });
 
 document.addEventListener('keydown', (event) => {
@@ -708,6 +771,11 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
   const shortcut = event.key.toLowerCase();
+  if (shortcut === 'h' && !(event.target as HTMLElement | null)?.closest('input,textarea,select,[contenteditable]')) {
+    event.preventDefault();
+    setUiHidden(!uiHidden);
+    return;
+  }
   if ((shortcut === 't' || shortcut === 'g') && app.dataset.mode === 'live'
     && !(event.target as HTMLElement | null)?.closest('input,textarea,select,[contenteditable]')) {
     event.preventDefault();
@@ -757,7 +825,6 @@ window.addEventListener('pagehide', (event) => {
   scene?.dispose();
   reduced?.dispose();
   photoViewer.dispose();
-  sound.dispose();
 });
 
 if (import.meta.hot) {
@@ -768,6 +835,5 @@ if (import.meta.hot) {
     scene?.dispose();
     reduced?.dispose();
     photoViewer.dispose();
-    sound.dispose();
   });
 }

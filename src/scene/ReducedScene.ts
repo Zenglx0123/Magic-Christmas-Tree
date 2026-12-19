@@ -104,9 +104,12 @@ export class ReducedScene {
     if (this.spread !== previous) this.onExpansion(this.spread, galaxyPhase(this.spread));
     const { width, height } = this.canvas;
     const context = this.context;
-    const xCenter = width * (.5 + (width > 740 ? .17 * this.intro : 0));
-    const bottom = height * (.889 + (width <= 740 ? .065 * this.intro : 0));
-    const scale = Math.min(width * .16, height * .119) * this.zoom / (1 + this.spread * .13);
+    // 竖屏（手机/平板竖放）欢迎页居中摆放树体，不向右让位；平板竖屏欢迎时适当缩小树体给文案留白。
+    const portrait = width / height < .92;
+    const xCenter = width * (.5 + (!portrait && width > 740 ? .17 * this.intro : 0));
+    const bottom = height * (.889 + (portrait ? .06 * this.intro : (width <= 740 ? .065 * this.intro : 0)));
+    const welcomeScale = portrait ? 1 - this.intro * (width > 740 ? .22 : .20) : 1;
+    const scale = Math.min(width * .16, height * .119) * this.zoom / (1 + this.spread * .13) * welcomeScale;
     context.clearRect(0, 0, width, height);
     this.drawSnow(context, width, height);
     const greeting = this.greeting.update(dt, this.motion.matches);

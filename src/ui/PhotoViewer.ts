@@ -22,7 +22,7 @@ class FrameSparks {
     const context = this.context;
     if (!context) return;
     const bounds = this.canvas.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    const ratio = Math.max(1, devicePixelRatio || 1);
     this.canvas.width = Math.round(bounds.width * ratio);
     this.canvas.height = Math.round(bounds.height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -182,7 +182,7 @@ export class PhotoViewer {
     }).catch(() => {
       if (request === this.generation) {
         this.requested = undefined;
-        this.status.textContent = 'This memory could not be loaded.';
+        this.status.textContent = '这张回忆照片无法加载。';
       }
     });
   }

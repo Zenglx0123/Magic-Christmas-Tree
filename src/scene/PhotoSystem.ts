@@ -19,7 +19,7 @@ import {
 } from 'three'
 import type { Intersection, PerspectiveCamera, Scene } from 'three'
 import { PhotoParticles } from '../effects/PhotoParticles'
-import { treeRadius } from './geometry'
+import { galaxyOrbitScale, treeRadius } from './geometry'
 
 const DEMO_NAMES = [
   'Winter at the cabin',
@@ -58,6 +58,20 @@ const PERIPHERAL_ORBITS = [
   { index: 9, x: -.75, y: -.41, depth: 17, weight: .85 },
 ]
 const PERIPHERAL_BY_INDEX = new Map(PERIPHERAL_ORBITS.map(orbit => [orbit.index, orbit]))
+// 竖屏（手机/平板竖放）展开后的相框星座：围绕树体分三层展开，避免互相遮挡、压住树体或滑出屏幕。
+// x / y 为画面归一化坐标（-1..1），depth 为距镜头的观察深度（越大越远；相框按深度等比放大，屏幕大小保持接近）。
+const PORTRAIT_SLOTS = [
+  { x: -.64, y: .63, depth: 23 },
+  { x: .64, y: .67, depth: 22 },
+  { x: 0, y: .72, depth: 26 },
+  { x: -.77, y: .28, depth: 21 },
+  { x: .77, y: .24, depth: 20 },
+  { x: -.76, y: -.18, depth: 19 },
+  { x: .76, y: -.22, depth: 21 },
+  { x: -.48, y: -.54, depth: 15.4 },
+  { x: .02, y: -.58, depth: 16.2 },
+  { x: .50, y: -.56, depth: 15.4 },
+]
 
 export interface PhotoInfo {
   index: number
@@ -126,6 +140,8 @@ export class PhotoSystem {
   private readonly top = new Vector3()
   private readonly cameraRotation = new Quaternion()
   private readonly assemblyRotation = new Quaternion()
+  private readonly slotRotation = new Quaternion()
+  private readonly slotTilt = new Quaternion()
   private readonly viewMin = new Vector2()
   private readonly viewMax = new Vector2()
   private readonly orbitPosition = new Vector3()
@@ -149,6 +165,7 @@ export class PhotoSystem {
   private orbitTime = 0
   private frameFlash = 0
   private galleryScale = 1
+  private viewHeight = 844
   private hasUploads = false
   private disposed = false
   private uploadQueue = Promise.resolve(0)
@@ -194,6 +211,7 @@ export class PhotoSystem {
 
   update(timeSeconds: number, dtSeconds: number, spread: number, frameFlash = 0): void {
     this.time = timeSeconds
+    this.viewHeight = this.canvas.clientHeight || window.innerHeight || 844
     this.spread = spread
     this.frameFlash = frameFlash
     this.assembly?.getWorldQuaternion(this.assemblyRotation)
@@ -442,8 +460,12 @@ export class PhotoSystem {
     const orbitBand = initial?.band ?? -1.28 + ((index * 7) % 13) * .24
     const bob = reduced ? 0 : Math.sin(phase) * (0.07 + unfold * 0.11)
     const inclination = .36 + (index % 5) * .23
-    const slim = MathUtils.clamp(this.camera.aspect / .94, .76, 1)
-    const orbitHeight = 3.1 + orbitBand + Math.sin(orbit + index * .88) * inclination
+    // 竖屏（手机/平板竖放）：横向收窄轨道避免照片出屏，纵向拉开层高，展开后落到画面星座位。
+    const portrait = this.camera.aspect < .92
+    const slim = galaxyOrbitScale(this.camera.aspect)
+    const heightSpread = portrait ? 1.45 : 1
+    const portraitScale = 1.16 + MathUtils.clamp((this.camera.aspect - .46) / .29, 0, 1) * .16
+    const orbitHeight = 3.1 + (orbitBand + Math.sin(orbit + index * .88) * inclination) * heightSpread
     card.home.set(
       MathUtils.lerp(Math.sin(azimuth) * radius, Math.sin(orbit) * orbitRadius * slim, unfold)
         + Math.sin(azimuth) * pulse * .62 * slim,
@@ -457,19 +479,47 @@ export class PhotoSystem {
       faceOut + Math.sin(phase * 0.79) * (0.13 + unfold * 0.12),
       0.13 * Math.sin(index * 2.5 + 0.7) + Math.sin(phase) * (0.047 + unfold * 0.073),
     ))
+    const slot = portrait ? PORTRAIT_SLOTS[index] : undefined
+    // 深度更大的星座位把相框等比放大，保持各张照片在屏幕上大小接近。
+    const slotBoost = slot ? MathUtils.lerp(1, slot.depth / 17, unfold) : 1
     card.homeScale = MathUtils.lerp(index < 4 ? HOME_SCALE : .54 + index % 3 * .049, .95 + index % 4 * .08, unfold)
+      * (portrait ? portraitScale : 1) * slotBoost
     // Docked cards share the turntable transform.
     if (this.assembly) {
       card.home.applyMatrix4(this.assembly.matrixWorld)
       card.homeRotation.premultiply(this.assemblyRotation)
     }
     const peripheral = PERIPHERAL_BY_INDEX.get(index)
-    if (peripheral && this.spread > .37) {
+    if (slot && this.spread > .28) {
+      // 竖屏：把相框平滑送到环绕树体的星座位，正对镜头并轻微漂浮。
+      const reach = MathUtils.smoothstep(this.spread, .28, .95)
+      const depth = slot.depth + Math.sin(phase * .23) * .65
+      this.camera.getViewBounds(depth, this.viewMin, this.viewMax)
+      const swayX = Math.sin(phase * .31) * .022
+      const swayY = Math.cos(phase * .27) * .018
+      // 矮屏手机上底部控件更靠上，底排相框随屏幕高度上移，始终与控件保持间距。
+      let slotY = slot.y
+      if (index >= 7 && PORTRAIT_SLOTS[index] === slot && this.camera.aspect < .62) {
+        const bottomRow = MathUtils.clamp(-.848 + 234 / this.viewHeight, -.72, -.40)
+        slotY = bottomRow + (slot.y + .57)
+      }
+      this.orbitPosition.set(
+        MathUtils.lerp(this.viewMin.x, this.viewMax.x, .5 + (slot.x + swayX) * .5),
+        MathUtils.lerp(this.viewMin.y, this.viewMax.y, .5 + (slotY + swayY) * .5),
+        -depth,
+      )
+      this.orbitPosition.applyMatrix4(this.camera.matrixWorld)
+      card.home.lerp(this.orbitPosition, reach)
+      this.euler.set(Math.sin(phase * .43) * .06, Math.sin(phase * .37) * .09, Math.sin(phase * .29 + index) * .04)
+      this.slotRotation.copy(this.cameraRotation).multiply(this.slotTilt.setFromEuler(this.euler))
+      card.homeRotation.slerp(this.slotRotation, reach * .92)
+    } else if (!portrait && peripheral && this.spread > .37) {
       const reach = MathUtils.smoothstep(this.spread, .37, .97) * peripheral.weight
-      const portrait = this.camera.aspect < .84
       const depth = peripheral.depth + Math.sin(phase * .29) * 1.15
-      const x = peripheral.x * (portrait ? .87 : 1) + Math.cos(phase * .46) * .08
-      const y = peripheral.y * (portrait ? .72 : 1) + Math.sin(phase * .56) * .075
+      const edgeX = portrait ? MathUtils.clamp(this.camera.aspect / .66, .78, 1) : 1
+      const edgeY = portrait ? .82 : 1
+      const x = peripheral.x * edgeX + Math.cos(phase * .46) * .08
+      const y = peripheral.y * edgeY + Math.sin(phase * .56) * .075
       this.camera.getViewBounds(depth, this.viewMin, this.viewMax)
       this.orbitPosition.set(
         MathUtils.lerp(this.viewMin.x, this.viewMax.x, .5 + x * .5),
