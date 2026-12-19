@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { randomGenerator, TAU } from './geometry';
+import { galaxyOrbitScale, randomGenerator, TAU } from './geometry';
 import type { ExpansionVisualController } from './ExpansionVisualController';
 
 const orbitVertex = /* glsl */ `
@@ -80,9 +80,12 @@ export class GalaxyField {
     this.orbitTime += dt * (1 + turbo * 1.45);
     const travel = .13 * spread + .87 * THREE.MathUtils.smoothstep(spread, .23, .92);
     const later = THREE.MathUtils.smoothstep(spread, .56, .98);
+    // 竖屏（手机/平板竖放）收窄轨道半径，让金色星轨完整落在画面内。
+    const orbitScale = galaxyOrbitScale(camera.aspect);
+    const portraitBlend = THREE.MathUtils.clamp((.92 - camera.aspect) / .40, 0, 1);
     for (let i = 0; i < this.orbits.length; i++) {
       const { frame, strokes, small, large, level, tilt, speed } = this.orbits[i];
-      const r = THREE.MathUtils.lerp(small, large, travel);
+      const r = THREE.MathUtils.lerp(small, large, travel) * orbitScale;
       frame.scale.set(r, r * (1.075 - travel * .21), r);
       frame.position.set(Math.sin(i * 1.58) * .29 * travel * travel, level + travel * (.63 - i * .18), 0);
       frame.rotation.set(-Math.PI / 2 + tilt * (.15 + travel * .85) + Math.sin(time * .66 + i) * travel * .11,
@@ -108,8 +111,9 @@ export class GalaxyField {
       mesh.visible = later > .015;
       if (!mesh.visible) continue;
       const theta = angle + Math.sin(time * (.12 + phase * .005) + phase) * .27;
-      mesh.position.set(Math.cos(theta) * radius, height + Math.sin(time * .77 + phase) * .25,
-        Math.sin(theta) * radius * .54 - .2);
+      const wordRadius = radius * (1 - portraitBlend * .45);
+      mesh.position.set(Math.cos(theta) * wordRadius, height + Math.sin(time * .77 + phase) * .25,
+        Math.sin(theta) * wordRadius * .54 - .2);
       mesh.rotation.set(.09 * Math.sin(time * .67 + phase), .24 * Math.sin(theta * 1.6), .09 * Math.cos(theta + phase));
       mesh.quaternion.premultiply(this.wordOrientation);
       mesh.material.opacity = later * (.68 + Math.sin(time * .83 + phase) * .08);

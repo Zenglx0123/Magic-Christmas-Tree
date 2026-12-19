@@ -118,6 +118,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .help {
   position: relative;
   justify-self: end;
+  font-family: "Manrope Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI", sans-serif;
   font-size: .87rem;
   pointer-events: auto;
 }
@@ -159,7 +160,12 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 }
 
 .help__body h2 {
-  font: 400 1.55rem/1.1 var(--display-font);
+  color: var(--ivory);
+  font-family: "Bodoni Moda", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .05em;
   margin: 0 0 12px;
 }
 
@@ -168,6 +174,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   line-height: 1.55;
   margin: 0 0 10px;
 }
+
+.help__body p strong { color: #ecd6a6; font-weight: 760; }
 
 .help__body dl { margin: 12px 0; }
 
@@ -210,23 +218,111 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   background: rgb(220 195 144 / 17%);
 }
 
-.help__quality {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: .77rem;
+.help__camera {
+  margin: 4px 0 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: rgb(220 195 144 / 5%);
+  padding: 12px 13px 13px;
 }
 
-.help__quality select {
-  min-height: 36px;
-  max-width: 115px;
-  padding: 4px 6px;
-  border: 1px solid var(--hairline);
-  border-radius: 6px;
-  background: #142d28;
+.help__camera-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.help__body h3 {
+  margin: 0;
   color: var(--ivory);
-  font: inherit;
+  font-family: inherit;
+  font-size: .86rem;
+  font-weight: 760;
+  line-height: 1.3;
+  letter-spacing: .03em;
+}
+
+.help__body .help__camera-status {
+  margin: 5px 0 0;
+  color: var(--gold-soft);
+  font-size: .76rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.help__body .help__camera-note {
+  margin: 10px 0 11px;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.5;
+}
+
+.toggle-switch {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  margin-top: 1px;
+  padding: 0;
+  border: 1px solid rgb(221 205 171 / 22%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 8%);
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.toggle-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #d8d3c4;
+  box-shadow: 0 1px 4px rgb(0 8 9 / 42%);
+  transition: transform .2s ease, background .2s ease;
+}
+
+.toggle-switch[aria-checked="true"] {
+  border-color: rgb(239 211 148 / 62%);
+  background: rgb(224 190 122 / 48%);
+}
+
+.toggle-switch[aria-checked="true"] .toggle-switch__thumb {
+  transform: translateX(20px);
+  background: #fff4d8;
+}
+
+.help__guide h4 {
+  margin: 8px 0 6px;
+  color: var(--gold-soft);
+  font-family: inherit;
+  font-size: .7rem;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .16em;
+}
+
+.help__guide ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help__guide li {
+  display: grid;
+  grid-template-columns: minmax(0, 118px) minmax(0, 1fr);
+  gap: 9px;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.42;
+}
+
+.help__guide strong {
+  color: #ecd6a6;
+  font-weight: 720;
 }
 
 .help__body .help__privacy {
@@ -272,7 +368,8 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   width: 100%;
   height: 100%;
   outline: none;
-  touch-action: pan-y;
+  /* 双指捏合/张开用于展开或收拢树体，禁用浏览器自身的捏合缩放与平移。 */
+  touch-action: none;
 }
 
 #scene-canvas { cursor: grab; }
@@ -485,81 +582,6 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 
 .scene-readout__gallery .icon { color: var(--gold-soft); }
 
-.expansion-control {
-  display: none;
-  width: 144px;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  column-gap: 8px;
-  margin-top: 7px;
-  padding: 8px 9px 4px;
-  border: 1px solid rgb(220 224 193 / 13%);
-  border-radius: 8px;
-  background: rgb(8 24 22 / 78%);
-  color: #c5cec2;
-  font-size: .72rem;
-  font-weight: 650;
-  pointer-events: auto;
-}
-
-.observatory[data-mode="live"][data-photo="closed"]:not([data-scene-mode="greeting"]) .expansion-control { display: grid; }
-
-.expansion-control__percent {
-  color: #f4dca8;
-  font-size: .74rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 790;
-}
-
-.expansion-control__range {
-  --filled: calc(var(--expansion) * 100%);
-  --track: linear-gradient(90deg, #e7c992 var(--filled), rgb(223 225 195 / 22%) var(--filled));
-  appearance: none;
-  width: 100%;
-  height: 23px;
-  grid-column: 1 / -1;
-  margin: 0;
-  border-radius: 6px;
-  background: transparent;
-  cursor: ew-resize;
-  touch-action: none;
-  accent-color: var(--gold);
-}
-
-.expansion-control__range:focus-visible { outline-offset: 1px; }
-
-.expansion-control__range::-webkit-slider-runnable-track {
-  height: 3px;
-  border-radius: 4px;
-  background: var(--track);
-}
-
-.expansion-control__range::-moz-range-track {
-  height: 3px;
-  border-radius: 4px;
-  background: var(--track);
-}
-
-.expansion-control__range::-webkit-slider-thumb {
-  appearance: none;
-  width: 13px;
-  height: 13px;
-  margin-top: -5px;
-  border: 1px solid #ffedbb;
-  border-radius: 50%;
-  background: #dcb87d;
-  box-shadow: 0 0 10px rgb(244 196 115 / 40%);
-}
-
-.expansion-control__range::-moz-range-thumb {
-  width: 11px;
-  height: 11px;
-  border: 1px solid #ffedbb;
-  border-radius: 50%;
-  background: #dcb87d;
-  box-shadow: 0 0 10px rgb(244 196 115 / 40%);
-}
-
 .welcome {
   position: absolute;
   z-index: 4;
@@ -654,23 +676,17 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 .start-button:active { transform: translateY(0); }
 .start-button .icon { font-size: 1rem; }
 
-.text-button {
-  min-height: 38px;
-  padding: 4px 1px;
-  border: 0;
-  background: transparent;
-  color: #ddd8c6;
-  font-size: .875rem;
-  text-decoration: underline;
-  text-decoration-color: rgb(222 206 168 / 37%);
-  text-underline-offset: .28em;
-  transition: color .2s ease, text-decoration-color .2s ease;
+.welcome__hint {
+  max-width: 36ch;
+  margin: 16px 0 0;
+  color: #cfc8b2;
+  font-size: .78rem;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  text-shadow: 0 2px 12px rgb(0 13 13 / 70%);
 }
 
-.text-button:hover {
-  color: #fff0c9;
-  text-decoration-color: #e8c989;
-}
+.welcome__hint strong { color: #e9d0a0; font-weight: 720; white-space: nowrap; }
 
 .glass {
   border: 1px solid var(--hairline);
@@ -705,6 +721,7 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   gap: 8px;
   font-size: .875rem;
   font-weight: 750;
+  white-space: nowrap;
 }
 
 .status-light {
@@ -837,23 +854,21 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 
 .icon-button:active { background: rgb(240 216 156 / 16%); }
 
-.camera__toggle { width: 36px; height: 36px; }
 .camera-preview .mirror-button { background: rgb(5 20 18 / 83%); }
 
-.camera-icon-on, .sound-icon-on, .full-icon-exit, .scene-button__gather,
-#camera-toggle[aria-pressed="true"] .camera-icon-off,
-#sound[aria-pressed="true"] .sound-icon-off,
+.full-icon-exit, .scene-button__gather,
 #fullscreen[aria-pressed="true"] .full-icon-enter,
 #scene-toggle[aria-pressed="true"] .scene-button__expand {
   display: none;
 }
 
-#camera-toggle[aria-pressed="true"] .camera-icon-on,
-#sound[aria-pressed="true"] .sound-icon-on,
 #fullscreen[aria-pressed="true"] .full-icon-exit,
 #scene-toggle[aria-pressed="true"] .scene-button__gather {
   display: block;
 }
+
+/* 摄像头默认关闭：关闭（或未成功启动）时隐藏左下角摄像头面板，仅开启后显示。 */
+.observatory:is([data-camera="off"], [data-camera="error"]) .camera { display: none; }
 
 .utility {
   position: absolute;
@@ -1231,70 +1246,33 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 
 .toast:empty { display: none; }
 
-.gesture-guide {
-  position: absolute;
-  z-index: 9;
-  right: var(--dock-inset);
-  bottom: max(10px, env(safe-area-inset-bottom));
-  left: var(--dock-inset);
+/* 隐藏界面模式：只保留场景与右下角恢复按钮 */
+.observatory[data-ui="hidden"] :is(.masthead, .scene-readout, .camera, .scene-controls, .greeting-controls, .utility, .welcome, .toast, .render-fallback) {
+  display: none !important;
+}
+
+.ui-restore {
+  position: fixed;
+  z-index: 30;
+  right: max(clamp(17px, 3.1vw, 64px), env(safe-area-inset-right));
+  bottom: max(16px, calc(env(safe-area-inset-bottom) + 10px));
   display: grid;
-  min-width: 0;
-  min-height: 52px;
-  grid-template-columns: 132px 1fr;
-  align-items: center;
-  gap: clamp(8px, 1.8vw, 23px);
-  border-top: 1px solid var(--hairline);
-  padding: 6px 0 0;
-  text-shadow: 0 1px 6px #071915;
-  pointer-events: none;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  color: #efe3c9;
+  opacity: .55;
+  transition: opacity .2s ease, border-color .2s ease;
 }
 
-.gesture-guide h2 {
-  margin: 0;
-  font: 400 clamp(1.18rem, 1.7vw, 1.55rem)/1.05 var(--display-font);
-  color: #dccca8;
+.ui-restore:hover,
+.ui-restore:focus-visible {
+  opacity: 1;
+  border-color: rgb(241 210 145 / 48%);
 }
 
-.gesture-guide__steps {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gesture-guide__steps li {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: clamp(5px, .9vw, 13px);
-  border-left: 1px solid var(--hairline);
-  padding: 3px 6px 3px clamp(8px, 1.2vw, 18px);
-}
-
-.gesture-guide__steps .icon {
-  width: clamp(22px, 2.15vw, 30px);
-  height: clamp(22px, 2.15vw, 30px);
-  color: var(--gold-soft);
-  stroke-width: 1.2;
-}
-
-.gesture-guide__steps strong {
-  display: block;
-  color: #ede7d9;
-  font-size: clamp(.66rem, 1.05vw, .84rem);
-  font-weight: 740;
-  line-height: 1.3;
-}
-
-.gesture-guide__steps small {
-  display: block;
-  margin-top: 3px;
-  color: #afbab0;
-  font-size: clamp(.61rem, .9vw, .73rem);
-  line-height: 1.3;
-}
+.ui-restore .icon { width: 21px; height: 21px; }
 
 .observatory:fullscreen {
   width: 100%;
@@ -1305,13 +1283,47 @@ button, summary { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 1000px) {
-  .gesture-guide { grid-template-columns: 102px 1fr; gap: 8px; }
+
   .welcome { width: 52%; }
 }
 
 @media (min-width: 741px) and (max-height: 800px) {
   .welcome { top: max(119px, 25%); }
   .welcome__actions { margin-top: 22px; }
+}
+
+/* 平板竖屏（及较宽的竖屏窗口）：欢迎文案居中靠上，给树体与展开星系留出纵向空间。 */
+@media (min-width: 741px) and (orientation: portrait) {
+  .observatory {
+    --dock-inset: max(clamp(20px, 3vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --top-inset: max(14px, env(safe-area-inset-top));
+    --readout-top: calc(var(--top-inset) + 57px);
+    --dock-bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px));
+  }
+
+  .welcome {
+    top: calc(var(--readout-top) + 58px);
+    left: 6%;
+    width: 88%;
+    text-align: center;
+  }
+  .welcome__ornament { display: none; }
+  .welcome h1 { font-size: clamp(2.85rem, 6.3vw, 4.6rem); }
+  .welcome h1 em { font-size: .8em; }
+  .welcome__subtitle { margin: 12px auto 0; font-size: clamp(1rem, 1.9vw, 1.2rem); }
+  .welcome__actions { flex-flow: row wrap; justify-content: center; gap: 8px 12px; margin-top: 22px; }
+  .start-button { min-height: 48px; padding-inline: 22px; font-size: .92rem; }
+  .welcome__hint { margin: 14px auto 0; }
+
+  .scene-readout__phase { max-width: 240px; }
+  .greeting-controls { bottom: calc(var(--dock-bottom) + 118px); }
+  .observatory:is([data-camera="active"], [data-camera="loading"]) .greeting-controls {
+    bottom: calc(var(--dock-bottom) + 210px);
+  }
+  .ui-restore {
+    right: var(--dock-inset);
+    bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px));
+  }
 }
 
 @media (max-width: 740px) {
@@ -1339,7 +1351,6 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   .scene-readout__state { padding-inline: 8px; }
   .scene-readout__phase { max-width: 117px; }
   .scene-readout__gallery { font-size: .69rem; }
-  .expansion-control { width: 125px; }
 
   .welcome {
     top: calc(var(--readout-top) + 49px);
@@ -1362,95 +1373,192 @@ button, summary { -webkit-tap-highlight-color: transparent; }
   }
 
   .start-button { min-height: 44px; gap: 7px; padding-inline: 10px; font-size: .83rem; }
-  .text-button { min-height: 39px; font-size: .77rem; }
-  .camera { width: 154px; }
+  .welcome__hint { margin: 12px auto 0; font-size: .74rem; }
+  .camera { bottom: calc(var(--dock-bottom) + 56px); width: 148px; }
   .camera__body { padding: 6px 8px 8px; }
   .camera__state { gap: 5px; font-size: .78rem; }
   .camera__tracking { margin: 2px 0 4px; font-size: .72rem; line-height: 1.27; }
   .camera .gesture-state { font-size: .69rem; }
-  .utility { min-width: 123px; gap: 4px; }
-  .utility__upload { min-height: 46px; padding-inline: 7px; }
-  .utility__toolbar .icon-button { width: 35px; height: 35px; }
+  .ui-restore {
+    right: var(--dock-inset);
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+    width: 44px;
+    height: 44px;
+  }
+  /* 手机：上传与显示按钮并排铺在底部一行，场景控件居中放在其上方，底部不再拥挤。 */
+  .utility {
+    right: var(--dock-inset);
+    left: var(--dock-inset);
+    min-width: 0;
+    grid-template-columns: minmax(0, auto) auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .utility__upload {
+    min-width: 0;
+    min-height: 44px;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 5px 11px;
+    overflow: hidden;
+  }
+  .utility__upload > span { min-width: 0; }
+  .utility__upload small {
+    overflow: hidden;
+    font-size: .66rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .utility__toolbar { gap: 2px; padding: 2px 3px; }
+  .utility__toolbar .icon-button { width: 36px; height: 36px; }
 
   .scene-controls, .greeting-controls {
-    bottom: calc(var(--dock-bottom) + 111px);
+    bottom: calc(var(--dock-bottom) + 56px);
   }
 
-  .observatory:is([data-camera="active"], [data-camera="loading"]) .scene-controls,
-  .observatory:is([data-camera="active"], [data-camera="loading"]) .greeting-controls {
-    bottom: calc(var(--dock-bottom) + 200px);
-  }
-
-  .observatory[data-camera="starting"] .scene-controls,
-  .observatory[data-camera="starting"] .greeting-controls {
-    bottom: calc(var(--dock-bottom) + 138px);
+  /* 摄像头开启后左下方出现预览面板，控件按面板实际高度抬到其上方避免遮挡。 */
+  .observatory:is([data-camera="starting"], [data-camera="active"], [data-camera="loading"]) .scene-controls,
+  .observatory:is([data-camera="starting"], [data-camera="active"], [data-camera="loading"]) .greeting-controls {
+    bottom: calc(var(--dock-bottom) + 66px + var(--camera-h, 0px));
   }
 
   .render-fallback {
     top: auto;
-    bottom: calc(var(--dock-bottom) + 102px);
+    bottom: calc(var(--dock-bottom) + 62px);
     line-height: 1.35;
   }
-  .observatory[data-mode="live"] .render-fallback { bottom: calc(var(--dock-bottom) + 167px); }
-  .observatory[data-mode="live"]:is([data-camera="active"], [data-camera="loading"]) .render-fallback { bottom: calc(var(--dock-bottom) + 256px); }
+  .observatory[data-mode="live"] .render-fallback { bottom: calc(var(--dock-bottom) + 114px); }
+  .observatory[data-mode="live"]:is([data-camera="active"], [data-camera="loading"]) .render-fallback { bottom: calc(var(--dock-bottom) + 292px); }
   .observatory[data-mode="live"] .toast { top: calc(var(--readout-top) + 81px); }
 
-  .gesture-guide {
-    position: relative;
-    inset: auto;
-    grid-template-columns: 1fr;
-    gap: 11px;
-    padding: 13px var(--dock-inset) 18px;
-    background: #0a1e1b;
-  }
-
-  .gesture-guide h2 { padding-left: 7px; }
-
-  .gesture-guide__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
-
-  .gesture-guide__steps li {
-    gap: 8px;
-    padding-inline: 8px;
-  }
-
-  .gesture-guide__steps .icon { width: 26px; height: 26px; }
 }
 
 @media (max-width: 440px) {
   .observatory { --dock-inset: max(12px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   .help summary { gap: 6px; font-size: .77rem; }
   .wordmark { font-size: .81rem; letter-spacing: .08em; gap: 6px; }
-  .gesture-guide__steps { grid-template-columns: 1fr 1fr; row-gap: 10px; }
-  .gesture-guide__steps strong { font-size: .86rem; }
-  .gesture-guide__steps small { font-size: .76rem; }
+
   .greeting-controls { flex-direction: column; gap: 1px; padding: 6px 9px 2px; }
   .greeting-controls p { gap: 6px; font-size: .61rem; }
 }
 
 @media (max-height: 530px) and (orientation: landscape) {
   .observatory { --dock-bottom: max(8px, env(safe-area-inset-bottom)); --top-inset: max(6px, env(safe-area-inset-top)); --readout-top: calc(var(--top-inset) + 39px); }
-  .gesture-guide { position: relative; inset: auto; padding: 8px var(--dock-inset); }
+
   .welcome { top: 22%; left: var(--dock-inset); width: 49%; text-align: left; }
   .welcome__ornament { display: none; }
   .welcome h1 { font-size: clamp(2rem, 6.5vw, 3.5rem); }
   .welcome__subtitle { margin: 6px 0 0; font-size: .83rem; }
   .welcome__actions { align-items: center; flex-flow: row wrap; justify-content: flex-start; margin-top: 12px; }
+  .welcome__hint { margin: 8px 0 0; font-size: .7rem; }
   .observatory[data-scene-mode="greeting"] .greeting-controls { bottom: var(--dock-bottom); }
   .greeting-controls p { display: none; }
+}
+
+@media (max-width: 740px) and (max-height: 530px) and (orientation: landscape) {
+  /* 横屏手机：底部工具条铺满一行，场景控件固定在工具条上方，不随摄像头面板上下跳动。 */
+  .observatory:is([data-camera="starting"], [data-camera="active"], [data-camera="loading"]) .scene-controls,
+  .observatory:is([data-camera="starting"], [data-camera="active"], [data-camera="loading"]) .greeting-controls {
+    bottom: calc(var(--dock-bottom) + 56px);
+  }
+  .observatory .scene-controls,
+  .observatory .greeting-controls {
+    bottom: calc(var(--dock-bottom) + 56px);
+  }
+  .observatory[data-scene-mode="greeting"] .greeting-controls {
+    bottom: calc(var(--dock-bottom) + 56px);
+  }
+  .welcome { top: 18%; }
+  .welcome h1 { font-size: clamp(1.9rem, 5.8vw, 2.8rem); }
+  .welcome__subtitle { font-size: .78rem; }
+  .welcome__actions { margin-top: 9px; }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  .welcome__hint { display: none; }
 }
 
 @media (max-width: 345px) {
   .help summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .camera { width: 136px; }
-  .utility { min-width: 107px; }
   .utility__upload { font-size: .79rem; }
-  .utility__toolbar .icon-button { width: 29px; }
+  .utility__toolbar .icon-button { width: 32px; }
   .scene-button { font-size: .75rem; padding-inline: 5px; }
   .scene-controls__zoom .icon-button { width: 29px; }
   .scene-readout__phase { max-width: 87px; }
   .welcome__subtitle { font-size: .85rem; }
   .welcome__actions { column-gap: 7px; }
-  .start-button, .text-button { font-size: .75rem; }
+  .start-button { font-size: .75rem; }
+}
+
+/* 手机竖屏欢迎页：沿用桌面端的左对齐编辑式排版（装饰星线 + 大号衬线标题 + 左对齐按钮与提示），
+   树体位于文字下方居中，与文案和底部控件保持间距。 */
+@media (max-width: 740px) and (orientation: portrait) {
+  .welcome {
+    top: calc(var(--readout-top) + 36px);
+    left: clamp(16px, 5.5vw, 28px);
+    width: calc(100% - 2 * clamp(16px, 5.5vw, 28px));
+    text-align: left;
+  }
+  .welcome__ornament {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: .72rem;
+  }
+  .welcome__ornament::after { width: 46px; }
+  .welcome h1 {
+    font-size: clamp(2.1rem, min(11.5vw, 6.2vh), 3.45rem);
+    letter-spacing: -.05em;
+  }
+  .welcome h1 em {
+    padding-right: .04em;
+    font-size: .84em;
+  }
+  .welcome__subtitle {
+    margin: 10px 0 0;
+    font-size: clamp(.85rem, 3.6vw, .96rem);
+    line-height: 1.42;
+  }
+  .welcome__actions {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px 10px;
+    margin-top: 16px;
+  }
+  .start-button {
+    min-height: 46px;
+    gap: 8px;
+    padding-inline: 19px;
+    font-size: .88rem;
+  }
+  .welcome__hint {
+    max-width: 35ch;
+    margin: 10px 0 0;
+    font-size: .72rem;
+    line-height: 1.48;
+  }
+}
+
+@media (max-width: 740px) and (orientation: portrait) and (max-height: 700px) {
+  .welcome { top: calc(var(--readout-top) + 28px); }
+  .welcome__ornament { margin-bottom: 7px; }
+  .welcome h1 { font-size: clamp(2rem, min(10.6vw, 5.5vh), 3rem); }
+  .welcome__subtitle { margin-top: 7px; font-size: .84rem; }
+  .welcome__actions { margin-top: 11px; }
+  .start-button { min-height: 42px; padding-inline: 16px; font-size: .82rem; }
+  .welcome__hint { display: none; }
+}
+
+@media (max-width: 740px) and (orientation: portrait) and (max-height: 600px) {
+  .welcome { top: calc(var(--readout-top) + 22px); }
+  .welcome__ornament { margin-bottom: 6px; }
+  .welcome h1 { font-size: clamp(1.9rem, min(10vw, 5.1vh), 2.8rem); }
+  .welcome__subtitle { margin-top: 6px; font-size: .8rem; }
+  .welcome__actions { margin-top: 9px; }
+  .start-button { min-height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

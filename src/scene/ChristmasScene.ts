@@ -74,7 +74,7 @@ export class ChristmasScene {
   private readonly localRay = new THREE.Ray();
   private readonly toLocal = new THREE.Matrix4();
   private readonly motion = matchMedia('(prefers-reduced-motion: reduce)');
-  private readonly smallViewport = matchMedia('(max-width: 740px)');
+  private portrait = false;
   private frame = 0;
   private lastTime = 0;
   private time = 0;
@@ -298,7 +298,9 @@ export class ChristmasScene {
     this.renderer.transmissionResolutionScale = this.quality.lean || this.quality.fraction < .80 ? .35 : .55;
     if (this.needsCameraLayout) {
       this.camera.aspect = this.width / this.height;
+      this.portrait = this.width / this.height < .92;
       this.baseFov = THREE.MathUtils.clamp(2 * Math.atan(2.93 / (11.3 * this.camera.aspect)) * 180 / Math.PI, 38.5, 66);
+      if (this.portrait) this.baseFov = Math.max(this.baseFov, 48);
     }
     this.tree.setQuality(this.quality.fraction);
     this.galaxy.setQuality(this.quality.fraction);
@@ -353,27 +355,48 @@ export class ChristmasScene {
     }
     this.focus = ease(this.focus, this.photos.active ? .52 : 0, 6.4, dt);
 
-    const responsive = this.smallViewport.matches;
+    const portrait = this.portrait;
+    const phonePortrait = portrait && this.width <= 740;
     const orbitFrame = .12 * this.spread + .88 * THREE.MathUtils.smoothstep(this.spread,.16,.89);
     if (!memory || this.needsCameraLayout) {
-      const offsetX = responsive ? 0 : -this.width * .164 * this.intro;
-      const mobileOffsetY = THREE.MathUtils.lerp(.075 - .023 * orbitFrame, -.077, this.intro);
-      const offsetY = this.height * (responsive ? mobileOffsetY : .018);
-      this.camera.fov = THREE.MathUtils.lerp(this.baseFov, responsive ? Math.max(this.baseFov, 60) : this.baseFov, orbitFrame);
+      const offsetX = portrait ? 0 : -this.width * .164 * this.intro;
+      // 手机竖屏欢迎页的树体再往下让一点，给左对齐的标题、按钮和提示留出呼吸空间。
+      const mobileOffsetY = THREE.MathUtils.lerp(.075 - .023 * orbitFrame, phonePortrait ? -.128 : -.077, this.intro);
+      const offsetY = this.height * (portrait ? mobileOffsetY : .018);
+      // 竖屏展开时把视角收到更平、更近，避免俯视把树体和星系压扁。
+      this.camera.fov = THREE.MathUtils.lerp(this.baseFov, portrait ? 48 : this.baseFov, orbitFrame);
       this.camera.setViewOffset(this.width, this.height, offsetX, offsetY, this.width, this.height);
       this.needsCameraLayout = false;
     }
     if (!memory) {
-      const mobileSpacing = responsive ? 1.12 + this.intro * 3.44 : 0;
-      const compactDistance = 11.74 + mobileSpacing;
-      const horizontalFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect;
-      const galaxyDistance = Math.max(15.35, (responsive ? 5.46 : 6.63) / Math.max(.22, horizontalFov * .87) + 1.88);
-      const distance = THREE.MathUtils.lerp(compactDistance, galaxyDistance, orbitFrame)
-        / Math.min(this.zoom, 1.58 - orbitFrame * .24) - this.visual.cameraKick;
       const pointer = snapshot?.previousCameraState.pointer ?? this.pointer;
       const x = reduced ? 0 : pointer.x * .34;
       const y = reduced ? 0 : pointer.y * .22;
-      this.camera.position.set(x, 4.07 + orbitFrame * (responsive ? 3.38 : .56) + y, distance);
+      const zoomAt = Math.min(this.zoom, 1.58 - orbitFrame * .24);
+      if (portrait) {
+        const tanHalf = Math.tan(THREE.MathUtils.degToRad(this.baseFov / 2));
+        // 欢迎页把树体缩小并下移给文案留白；手机竖屏在矮屏上进一步缩小树体，避免与文案或底部控件重叠。
+        // 竖屏展开后取景高度约 6.85（平板）到 8.15（手机）世界单位，树体居中约占屏高一半。
+        const welcomeHalfHeight = phonePortrait
+          ? THREE.MathUtils.lerp(8.7, 10.2, THREE.MathUtils.clamp((720 - this.height) / 180, 0, 1))
+          : 8.9;
+        const compactDistance = THREE.MathUtils.lerp(12.86, welcomeHalfHeight / tanHalf, this.intro);
+        const compactHalfHeight = compactDistance * tanHalf;
+        // 手机更窄，展开时再退远一点，给环绕照片留出横向空间，避免树体顶满两侧。
+        const expandedHalfHeight = THREE.MathUtils.lerp(6.85, 8.15,
+          THREE.MathUtils.clamp((.70 - this.camera.aspect) / .24, 0, 1));
+        const halfHeight = THREE.MathUtils.lerp(compactHalfHeight, expandedHalfHeight, orbitFrame);
+        const distance = halfHeight / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / zoomAt
+          - this.visual.cameraKick;
+        this.camera.position.set(x, 4.07 + orbitFrame * 2.1 + y, distance);
+      } else {
+        const compactDistance = 11.74;
+        const horizontalFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect;
+        const galaxyDistance = Math.max(15.35, 6.63 / Math.max(.22, horizontalFov * .87) + 1.88);
+        const distance = THREE.MathUtils.lerp(compactDistance, galaxyDistance, orbitFrame) / zoomAt
+          - this.visual.cameraKick;
+        this.camera.position.set(x, 4.07 + orbitFrame * .56 + y, distance);
+      }
       this.camera.lookAt(0, 3.16, 0);
       this.camera.updateMatrixWorld();
     }

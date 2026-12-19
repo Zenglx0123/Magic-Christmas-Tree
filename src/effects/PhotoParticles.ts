@@ -20,7 +20,7 @@ const TRAIL_CAPACITY = 216
 
 export class PhotoParticles {
   private readonly material = new ShaderMaterial({
-    uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) } },
+    uniforms: { uPixelRatio: { value: Math.max(1, window.devicePixelRatio || 1) } },
     vertexShader: /* glsl */ `
       attribute float aSize;
       attribute float aOpacity;

@@ -18,6 +18,11 @@ export function treeRadius(height: number) {
   return 0.075 + 2.29 * Math.pow(1 - level, 0.83);
 }
 
+// 竖屏（手机/平板竖放）时收窄星系轨道，让相框与金色星轨完整落在画面内。
+export function galaxyOrbitScale(aspect: number) {
+  return MathUtils.clamp(1.08 * aspect - 0.11, 0.39, 1);
+}
+
 export function palette(...colors: number[]) {
   return colors.map((color) => new Color(color));
 }
