@@ -90,12 +90,14 @@ export interface PhotoOrigin {
 export interface PhotoMemory {
   source: string
   name: string
+  uploaded: boolean
   origin: () => PhotoOrigin | undefined
 }
 
 interface PhotoCard {
   name: string
   source: string
+  uploaded: boolean
   group: Group
   frame: Mesh<BoxGeometry, MeshStandardMaterial>
   matte: Mesh<PlaneGeometry, MeshBasicMaterial>
@@ -306,7 +308,7 @@ export class PhotoSystem {
     })
   }
 
-  private addCard(name: string, source: string): PhotoCard {
+  private addCard(name: string, source: string, uploaded = false): PhotoCard {
     const group = new Group()
     group.name = name
     const frame = new Mesh(this.box, this.frameMaterial)
@@ -336,7 +338,7 @@ export class PhotoSystem {
     back.rotation.y = Math.PI
     group.add(frame, matte, trim, art, glow, back)
     const card: PhotoCard = {
-      name, source, group, frame, matte, trim, art, back, glow, texture: null, width: 1, height: 1,
+      name, source, uploaded, group, frame, matte, trim, art, back, glow, texture: null, width: 1, height: 1,
       home: new Vector3(), homeRotation: new Quaternion(), homeScale: HOME_SCALE,
     }
     this.resizeCard(card, 1.5)
@@ -391,7 +393,7 @@ export class PhotoSystem {
           this.hasUploads = true
         }
         const name = file.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Uploaded memory'
-        const card = this.addCard(name, url)
+        const card = this.addCard(name, url, true)
         this.setTexture(card, new CanvasTexture(canvas), aspect)
         added++
       } catch {
@@ -552,7 +554,7 @@ export class PhotoSystem {
   }
 
   private memory(card: PhotoCard): PhotoMemory {
-    return { source: card.source, name: card.name, origin: () => this.frameOrigin(card) }
+    return { source: card.source, name: card.name, uploaded: card.uploaded, origin: () => this.frameOrigin(card) }
   }
 
   private frameOrigin(card: PhotoCard): PhotoOrigin | undefined {
