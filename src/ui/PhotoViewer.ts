@@ -163,7 +163,6 @@ export class PhotoViewer {
       previous.style.zIndex = '0';
       incoming.style.opacity = '1';
       incoming.style.zIndex = '1';
-      this.dialog.toggleAttribute('data-uploaded', memory.uploaded);
       this.caption.textContent = memory.uploaded ? '' : memory.name;
       this.counter.textContent = `${index + 1} / ${count}`;
       this.dialog.toggleAttribute('data-switching', dissolve);
@@ -282,7 +281,7 @@ export class PhotoViewer {
     if (!this.dialog.open || !this.current) return;
     const { width, height } = this.dialog.getBoundingClientRect();
     const inset = Math.min(23, Math.max(10, Math.round(width * .024)));
-    const captionHeight = this.dialog.hasAttribute('data-uploaded') ? 0 : height < 470 ? 33 : 43;
+    const captionHeight = height < 470 ? 33 : 43;
     const edge = width < 440 ? 16 : 23;
     const maxWidth = Math.min(680, width - edge * 2);
     const reserved = width >= 741 && height >= 720 ? 284 : width < 600 && height >= 700 ? 236 : 146;
